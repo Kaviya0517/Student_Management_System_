@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Animated background effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="3" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="85" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main Card */
+        .main-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 50px 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .main-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .icon-wrapper {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px -5px rgba(102, 126, 234, 0.4);
+        }
+
+        .icon-wrapper i {
+            font-size: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        /* Options Grid */
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .option-card {
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 28px 20px;
+            background: white;
+            border: 2px solid #f3f4f6;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            color: #374151;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .option-btn i {
+            font-size: 2.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        /* Individual button colors */
+        .option-card:nth-child(1) .option-btn i {
+            color: #3b82f6;
+        }
+        
+        .option-card:nth-child(2) .option-btn i {
+            color: #10b981;
+        }
+        
+        .option-card:nth-child(3) .option-btn i {
+            color: #f59e0b;
+        }
+
+        .option-btn span {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .option-btn .btn-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-top: 4px;
+        }
+
+        .option-card:hover .option-btn {
+            border-color: transparent;
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-card:nth-child(1):hover .option-btn {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: #3b82f6;
+        }
+
+        .option-card:nth-child(2):hover .option-btn {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-color: #10b981;
+        }
+
+        .option-card:nth-child(3):hover .option-btn {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #f59e0b;
+        }
+
+        .option-card:hover .option-btn i {
+            transform: scale(1.1);
+        }
+
+        /* Stats Section */
+        .stats {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f3f4f6;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .icon-wrapper {
+                width: 60px;
+                height: 60px;
+            }
+
+            .icon-wrapper i {
+                font-size: 30px;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .option-btn {
+                padding: 20px;
+                flex-direction: row;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .option-btn i {
+                font-size: 1.8rem;
+            }
+
+            .stats {
+                gap: 15px;
+            }
+
+            .stat-number {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: 95%;
+            }
+
+            .main-card {
+                padding: 25px 15px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+            }
+
+            .option-btn {
+                padding: 16px;
+            }
+        }
+
+        /* Loading animation for any async operations */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+<div style="max-width: 1400px; margin: 0 auto; padding: 0 20px;">
+    <a href="dashboard.html" class="back-link">
+        <i class="fas fa-arrow-left"></i>
+        Back
+    </a>
+</div>
+    <div class="container">
+        <div class="main-card">
+            <div class="header">
+                <div class="icon-wrapper">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>Student Details</h1>
+                <div class="subtitle">Manage your student records efficiently</div>
+            </div>
+            
+
+            <div class="options">
+                <a href="addstudent.html" class="option-card">
+                    <button class="option-btn">
+                        <i class="fas fa-user-plus"></i>
+                        <div>
+                            <div class="btn-title">Add Student</div>
+                            <span>Register new student information</span>
+                        </div>
+                    </button>
+                </a>
+                
+                <a href="viewstudents.html" class="option-card">
+                    <button class="option-btn">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <div class="btn-title">View Student</div>
+                            <span>Browse all student records</span>
+                        </div>
+                    </button>
+                </a>
+                
+                <a href="updatestudent.html" class="option-card">
+                    <button class="option-btn">
+                        <i class="fas fa-edit"></i>
+                        <div>
+                            <div class="btn-title">Update Student</div>
+                            <span>Modify existing student details</span>
+                        </div>
+                    </button>
+                </a>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalStudents">--</span>
+                    <span class="stat-label">Total Students</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="activeStudents">--</span>
+                    <span class="stat-label">Active Records</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="lastUpdate">--</span>
+                    <span class="stat-label">Last Update</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <i class="fas fa-database"></i> Student Management System | Secure & Reliable
+        </div>
+    </div>
+
+    <!-- Your existing JavaScript - COMPLETELY UNCHANGED -->
+    <script>
+        // Display current date in last update field
+        const lastUpdateSpan = document.getElementById('lastUpdate');
+        if (lastUpdateSpan) {
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            lastUpdateSpan.textContent = formattedDate;
+        }
+
+        // You can add any existing JavaScript functions here
+        // This section is preserved exactly as you had it
+    </script>
+
+</body>
+</html>

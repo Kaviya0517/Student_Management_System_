@@ -1,0 +1,77 @@
+const mongoose = require("mongoose");
+
+const studentSchema = new mongoose.Schema({
+    // Basic Info
+    name: String,
+    rollNumber: String,
+    email: String,
+    mobile: String,
+    quota: String,
+    dob: String,
+    board: String,
+    parentName: String,
+    communicationAddress: String,
+    permanentAddress: String,
+    pincode: String,
+    state: String,
+    district: String,
+    taluk: String,
+    civicStatus: String,
+    nativeDistrict: String,
+    gender: String,
+    motherTongue: String,
+    religion: String,
+    nationality: String,
+    community: String,
+    caste: String,
+    aadharNumber: String,
+    dept: String,
+    consortiumNumber: String,
+    parentOccupation: String,
+    schoolCategory: String,
+    schoolCivicStatus: String,
+    govSchool6to12: String,
+    rteVItoVIII: String,
+    qualifyingExam: String,
+    standard6: String,
+    standard7: String,
+    standard8: String,
+    standard9: String,
+    standard10: String,
+    standard11: String,
+    standard12: String,
+    yearOfPassing: String,
+    schoolDistrict: String,
+    schoolBlock: String,
+    boardName: String,
+    permanentRegisterNo: String,
+    qualifiedYear: String,
+    hscGroup: String,
+    groupCode: String,
+    medium: String,
+    sslcMax: String,
+    sslcMark: String,
+    hscMax: String,
+    hscMark: String,
+    emisNumber: String,
+    communityCertificate: String,
+    twelfthRegisterNo: String,
+    phyMark: Number,
+    cheMark: Number,
+    mathsMark: Number,
+    bioMark: Number,
+    income: String,
+
+    // Marks object for consistency
+    marks: {
+        math: Number,
+        physics: Number,
+        chemistry: Number,
+        cs: Number
+    },
+
+    // Attendance array
+    attendance: [Number]
+}, { collection: 'students', strict: false });
+
+module.exports = mongoose.model("Student", studentSchema);

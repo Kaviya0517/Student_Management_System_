@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage | Smart Student Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.08)"/><circle cx="80" cy="40" r="3" fill="rgba(255,255,255,0.08)"/><circle cx="40" cy="70" r="2" fill="rgba(255,255,255,0.08)"/><circle cx="90" cy="85" r="2" fill="rgba(255,255,255,0.08)"/><circle cx="60" cy="30" r="2" fill="rgba(255,255,255,0.08)"/><circle cx="15" cy="75" r="2" fill="rgba(255,255,255,0.08)"/></svg>') repeat;
+            opacity: 0.5;
+            pointer-events: none;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-50px); }
+        }
+
+        /* Main container */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar styles - Premium Glassmorphism */
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            box-shadow: 8px 0 32px rgba(0,0,0,0.1);
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar.collapsed {
+            width: 85px;
+        }
+
+        .sidebar.collapsed .profile-text,
+        .sidebar.collapsed .menu-text,
+        .sidebar.collapsed .toggle-text {
+            display: none;
+        }
+
+        .sidebar.collapsed .profile-icon {
+            margin: 0 auto;
+            width: 45px;
+            height: 45px;
+        }
+
+        .sidebar.collapsed .profile-section {
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .nav-item {
+            justify-content: center;
+            padding: 12px 0;
+            margin: 6px 12px;
+        }
+
+        .sidebar.collapsed .nav-item i {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .sidebar.collapsed .toggle-btn {
+            justify-content: center;
+        }
+
+        /* Profile section - Enhanced */
+        .profile-section {
+            padding: 32px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .profile-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 24px;
+            right: 24px;
+            height: 2px;
+            background: linear-gradient(90deg, #ffd700, #ffed4e, transparent);
+        }
+
+        .profile-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 22px;
+            color: #1e293b;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .profile-icon:hover {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .profile-text h3 {
+            font-size: 17px;
+            margin-bottom: 6px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .profile-text p {
+            font-size: 11px;
+            opacity: 0.7;
+            letter-spacing: 0.5px;
+        }
+
+        /* Navigation menu - Premium */
+        .nav-menu {
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            margin: 6px 16px;
+            border-radius: 14px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(255,215,0,0.2), transparent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-item:hover::before {
+            width: 100%;
+        }
+
+        .nav-item:hover {
+            transform: translateX(8px);
+            color: white;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            min-width: 28px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            border-left: 3px solid #ffd700;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Toggle button */
+        .toggle-btn {
+            padding: 20px;
+            margin: 10px 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: rgba(255,255,255,0.7);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            overflow-x: auto;
+        }
+
+        /* Header - Modern */
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .datetime {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: #4c51bf;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(102,126,234,0.2);
+        }
+
+        .datetime i {
+            font-size: 1rem;
+            color: #667eea;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220,38,38,0.3);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220,38,38,0.4);
+        }
+
+        /* Dashboard content */
+        .dashboard-content {
+            padding: 32px;
+        }
+
+        .dashboard-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 32px;
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dashboard-title i {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.8rem;
+        }
+
+        /* Graphs grid - Premium Cards */
+        .graphs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 28px;
+            margin-top: 20px;
+        }
+
+        .graph-card {
+            background: white;
+            padding: 24px;
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(102,126,234,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .graph-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #ffd700);
+        }
+
+        .graph-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+
+        .graph-card h3 {
+            color: #1e293b;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .graph-card h3 i {
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .graph-card canvas {
+            width: 100% !important;
+            height: 260px !important;
+        }
+
+        /* Stats cards - Premium */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(102,126,234,0.1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .stat-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-info h4 {
+            color: #64748b;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-info p {
+            color: #1e293b;
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Toggle checkbox */
+        #sidebarToggle {
+            display: none;
+        }
+
+        #sidebarToggle:checked ~ .dashboard .sidebar {
+            width: 85px;
+        }
+
+        #sidebarToggle:checked ~ .dashboard .sidebar .profile-text,
+        #sidebarToggle:checked ~ .dashboard .sidebar .menu-text,
+        #sidebarToggle:checked ~ .dashboard .sidebar .toggle-text {
+            display: none;
+        }
+
+        /* Dark mode */
+        body.dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+
+        body.dark .main-content {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+
+        body.dark .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom-color: rgba(255,255,255,0.1);
+        }
+
+        body.dark .datetime {
+            background: rgba(102,126,234,0.2);
+            color: #a78bfa;
+        }
+
+        body.dark .graph-card {
+            background: #1e293b;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        body.dark .graph-card h3 {
+            color: #f1f5f9;
+        }
+
+        body.dark .stat-card {
+            background: #1e293b;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        body.dark .stat-info h4 {
+            color: #94a3b8;
+        }
+
+        body.dark .stat-icon {
+            background: rgba(102,126,234,0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .graphs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .dashboard-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Welcome animation */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .profile-section {
+            animation: slideInLeft 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <input type="checkbox" id="sidebarToggle">
+    
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="profile-section">
+                <div class="profile-icon" id="profileIcon">
+                    <i class="fas fa-chalkboard-user"></i>
+                </div>
+                <div class="profile-text">
+                    <h3 id="teacherName">Loading...</h3>
+                    <p><i class="fas fa-star-of-life" style="font-size: 8px;"></i> Administrator</p>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                <a href="studentdetails.html" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span class="menu-text">Student Details</span>
+                </a>
+                <a href="internalmarks.html" class="nav-item">
+                    <i class="fas fa-chart-simple"></i>
+                    <span class="menu-text">Internal Marks</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-book-open"></i>
+                    <span class="menu-text">Semester Marks</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fas fa-sliders-h"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-file-pdf"></i>
+                    <span class="menu-text">Report</span>
+                </a>
+                <a href="import.html" class="nav-item">
+                    <i class="fas fa-file-excel"></i>
+                    <span class="menu-text">Import Excel</span>
+                </a>
+            </nav>
+
+            <label for="sidebarToggle" class="toggle-btn">
+                <i class="fas fa-chevron-left"></i>
+                <span class="toggle-text">Collapse Menu</span>
+            </label>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="datetime">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="live-datetime"></span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <h2 class="dashboard-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Analytics Dashboard
+                </h2>
+
+                <!-- Graphs -->
+                <div class="graphs-grid">
+                    <div class="graph-card">
+                        <h3><i class="fas fa-chart-bar"></i> Performance Trend (ADB, DAA, AJP, CN)</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+
+                    <div class="graph-card">
+                        <h3><i class="fas fa-chart-pie"></i> Subject Distribution</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+
+                    <div class="graph-card">
+                        <h3><i class="fas fa-chart-line"></i> Attendance Overview</h3>
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Total Students</h4>
+                            <p id="totalStudents">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Average Marks</h4>
+                            <p id="averageMarks">0%</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Total Subjects</h4>
+                            <p id="totalSubjects">4</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Top Performers</h4>
+                            <p id="topPerformers">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YOUR EXISTING JAVASCRIPT - UPDATED WITH NEW SUBJECTS -->
+    <script>
+    function updateDateTime() {
+        const now = new Date();
+        const options = { 
+            weekday: 'short', 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: true
+        };
+        document.getElementById('live-datetime').textContent = 
+            now.toLocaleString('en-US', options);
+    }
+
+    async function initDashboard() {
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // ✅ LOAD SETTINGS FIRST - THIS FETCHES TEACHER NAME
+        await loadSettings();
+
+        let data;
+        try {
+            const res = await fetch("http://localhost:5000/api/student/dashboard-data");
+            data = await res.json();
+        } catch (err) {
+            console.error("Error fetching dashboard data:", err);
+            data = {
+                totalStudents: 0,
+                avgMarks: { adb: 0, daa: 0, ajp: 0, cn: 0 },
+                avgAttendance: [0,0,0,0,0,0,0]
+            };
+        }
+
+        // Map backend data to new subject names
+        const marks = {
+            adb: data.avgMarks?.adb || data.avgMarks?.math || 0,
+            daa: data.avgMarks?.daa || data.avgMarks?.physics || 0,
+            ajp: data.avgMarks?.ajp || data.avgMarks?.chemistry || 0,
+            cn: data.avgMarks?.cn || data.avgMarks?.cs || 0
+        };
+        
+        const attendance = data.avgAttendance || [0,0,0,0,0,0,0];
+
+        document.getElementById("totalStudents").innerText = data.totalStudents || 0;
+        
+        // Calculate average marks
+        const avgMarkValues = Object.values(marks);
+        const avgMark = avgMarkValues.length > 0 ? 
+            Math.round(avgMarkValues.reduce((a,b) => a + b, 0) / avgMarkValues.length) : 0;
+        document.getElementById("averageMarks").innerText = avgMark + "%";
+
+        // Calculate top performers (example logic)
+        const topPerformersCount = Math.round((data.totalStudents || 0) * 0.2);
+        document.getElementById("topPerformers").innerText = topPerformersCount;
+
+        // Bar Chart with new subjects
+        new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: {
+                labels: ["ADB", "DAA", "AJP", "CN"],
+                datasets: [{
+                    data: [marks.adb, marks.daa, marks.ajp, marks.cn],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(118, 75, 162, 0.8)',
+                        'rgba(79, 172, 254, 0.8)',
+                        'rgba(0, 198, 255, 0.8)'
+                    ],
+                    borderRadius: 8,
+                    barPercentage: 0.65,
+                    categoryPercentage: 0.8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { 
+                        backgroundColor: '#1e293b', 
+                        titleColor: '#fff', 
+                        bodyColor: '#94a3b8',
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.raw}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { 
+                        grid: { color: 'rgba(0,0,0,0.05)' }, 
+                        beginAtZero: true, 
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Percentage (%)',
+                            color: '#64748b'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Subjects',
+                            color: '#64748b'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Pie Chart with new subjects
+        new Chart(document.getElementById("pieChart"), {
+            type: "pie",
+            data: {
+                labels: ["ADB", "DAA", "AJP", "CN"],
+                datasets: [{
+                    data: [marks.adb, marks.daa, marks.ajp, marks.cn],
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#4facfe',
+                        '#00f2fe'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { 
+                        position: 'bottom', 
+                        labels: { 
+                            padding: 15, 
+                            font: { size: 12, weight: '500' },
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        } 
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Line Chart (Attendance)
+        new Chart(document.getElementById("lineChart"), {
+            type: "line",
+            data: {
+                labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+                datasets: [{
+                    data: attendance,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#764ba2',
+                    pointBorderColor: 'white',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    pointHoverBackgroundColor: '#ffd700',
+                    label: 'Attendance %'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { 
+                        display: true,
+                        position: 'top',
+                        labels: { font: { size: 11 } }
+                    },
+                    tooltip: { 
+                        backgroundColor: '#1e293b',
+                        callbacks: {
+                            label: function(context) {
+                                return `Attendance: ${context.raw}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { 
+                        grid: { color: 'rgba(0,0,0,0.05)' }, 
+                        beginAtZero: true, 
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Attendance (%)',
+                            color: '#64748b'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Days of Week',
+                            color: '#64748b'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // 🔥 LOAD SETTINGS SAFELY - THIS FETCHES TEACHER NAME FROM BACKEND
+    async function loadSettings() {
+        try {
+            const res = await fetch("http://localhost:5000/api/settings");
+
+            if (!res.ok) throw new Error("Settings route not found");
+
+            const data = await res.json();
+
+            // Apply dark mode if needed
+            if (data.theme === "dark") {
+                document.body.classList.add("dark");
+            }
+            
+            // ✅ SET TEACHER NAME FROM BACKEND
+            const teacherNameElement = document.getElementById("teacherName");
+            if (data.adminName && teacherNameElement) {
+                teacherNameElement.innerText = data.adminName;
+            } else if (teacherNameElement) {
+                // Fallback if no name in settings
+                teacherNameElement.innerText = "Welcome!";
+            }
+            
+            // Also update profile icon with first letter
+            const profileIcon = document.getElementById("profileIcon");
+            if (data.adminName && profileIcon) {
+                const firstLetter = data.adminName.charAt(0).toUpperCase();
+                profileIcon.innerHTML = `<i class="fas fa-chalkboard-user"></i>`;
+                // Add tooltip with full name
+                profileIcon.title = data.adminName;
+            }
+
+        } catch (err) {
+            console.error("⚠ Settings load failed:", err.message);
+            // Fallback name if settings fetch fails
+            const teacherNameElement = document.getElementById("teacherName");
+            if (teacherNameElement) {
+                teacherNameElement.innerText = "Teacher";
+            }
+        }
+    }
+    
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "login.html";
+    });
+    
+    window.onload = initDashboard;
+    </script>
+</body>
+</html>

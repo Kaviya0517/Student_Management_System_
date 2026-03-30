@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | Student Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.08)"/><circle cx="80" cy="40" r="3" fill="rgba(255,255,255,0.08)"/><circle cx="40" cy="70" r="2" fill="rgba(255,255,255,0.08)"/></svg>') repeat;
+            opacity: 0.5;
+            pointer-events: none;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-50px); }
+        }
+
+        .wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-container {
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .icon-wrapper {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .icon-wrapper i {
+            font-size: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Report Tabs */
+        .report-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 15px;
+        }
+
+        .report-tab {
+            padding: 12px 24px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            color: #4b5563;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .report-tab:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        .report-tab.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 20px;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-box i {
+            font-size: 2rem;
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+
+        .stat-box h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e40af;
+        }
+
+        .stat-box p {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 15px;
+            color: #1f2937;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        canvas {
+            max-height: 300px;
+        }
+
+        /* Report Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            background: white;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        tr:hover {
+            background: #fefce8;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .grade {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+
+        .grade-O { background: #10b981; color: white; }
+        .grade-Aplus { background: #22c55e; color: white; }
+        .grade-A { background: #84cc16; color: white; }
+        .grade-Bplus { background: #eab308; color: white; }
+        .grade-B { background: #f59e0b; color: white; }
+        .grade-C { background: #ef4444; color: white; }
+        .grade-D { background: #dc2626; color: white; }
+
+        /* Export Buttons */
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .export-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .export-pdf {
+            background: #ef4444;
+            color: white;
+        }
+
+        .export-excel {
+            background: #10b981;
+            color: white;
+        }
+
+        .export-print {
+            background: #6b7280;
+            color: white;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            padding: 20px;
+        }
+
+        /* Dark Mode */
+        body.dark {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        body.dark .main-card {
+            background: rgba(30, 41, 59, 0.98);
+        }
+
+        body.dark .header {
+            border-bottom-color: #334155;
+        }
+
+        body.dark .subtitle {
+            color: #94a3b8;
+        }
+
+        body.dark .report-tab {
+            background: #1e293b;
+            color: #94a3b8;
+        }
+
+        body.dark .filters {
+            background: #1e293b;
+        }
+
+        body.dark .filter-group label {
+            color: #94a3b8;
+        }
+
+        body.dark .filter-group select,
+        body.dark .filter-group input {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        body.dark .stat-box {
+            background: #1e293b;
+        }
+
+        body.dark .stat-box h3 {
+            color: #60a5fa;
+        }
+
+        body.dark .chart-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        body.dark .chart-card h3 {
+            color: #e2e8f0;
+        }
+
+        body.dark th {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        body.dark td {
+            color: #e2e8f0;
+            border-bottom-color: #334155;
+        }
+
+        body.dark tr:hover {
+            background: #334155;
+        }
+
+        @media (max-width: 768px) {
+            .main-card { padding: 25px; }
+            h1 { font-size: 1.5rem; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .export-buttons { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="back-container">
+            <a href="dashboard.html" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="main-card">
+            <div class="header">
+                <div class="icon-wrapper">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h1>Academic Reports</h1>
+                <div class="subtitle">Comprehensive performance analytics and student reports</div>
+            </div>
+
+            <!-- Report Tabs -->
+            <div class="report-tabs">
+                <button class="report-tab active" data-tab="overview">
+                    <i class="fas fa-chart-pie"></i> Overview
+                </button>
+                <button class="report-tab" data-tab="students">
+                    <i class="fas fa-users"></i> Student Reports
+                </button>
+                <button class="report-tab" data-tab="subjects">
+                    <i class="fas fa-book"></i> Subject Analysis
+                </button>
+                <button class="report-tab" data-tab="rankings">
+                    <i class="fas fa-trophy"></i> Rankings
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label><i class="fas fa-graduation-cap"></i> Class</label>
+                    <select id="classFilter">
+                        <option value="all">All Classes</option>
+                        <option value="3rd Year CS-A">3rd Year CS - Section A</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-chart-line"></i> Subject</label>
+                    <select id="subjectFilter">
+                        <option value="all">All Subjects</option>
+                        <option value="adb">ADB</option>
+                        <option value="daa">DAA</option>
+                        <option value="cn">CN</option>
+                        <option value="ip">IP</option>
+                        <option value="maths">Maths</option>
+                        <option value="ajp">AJP</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-calendar"></i> Semester</label>
+                    <select id="semesterFilter">
+                        <option value="5">Semester V</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Overview Tab Content -->
+            <div id="overviewTab">
+                <!-- Stats Grid -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-box">
+                        <i class="fas fa-users"></i>
+                        <h3 id="totalStudents">0</h3>
+                        <p>Total Students</p>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 id="avgPercentage">0%</h3>
+                        <p>Average Percentage</p>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fas fa-check-circle"></i>
+                        <h3 id="passRate">0%</h3>
+                        <p>Pass Rate</p>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fas fa-trophy"></i>
+                        <h3 id="topPerformer">-</h3>
+                        <p>Top Performer</p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-bar"></i> Subject-wise Performance</h3>
+                        <canvas id="subjectChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-pie"></i> Grade Distribution</h3>
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line"></i> Top 10 Students Performance</h3>
+                    <canvas id="topStudentsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Student Reports Tab -->
+            <div id="studentsTab" style="display: none;">
+                <div class="export-buttons">
+                    <button class="export-btn export-pdf" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                    <button class="export-btn export-excel" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                    <button class="export-btn export-print" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="studentReportTable">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>ADB</th>
+                                <th>DAA</th>
+                                <th>CN</th>
+                                <th>IP</th>
+                                <th>Maths</th>
+                                <th>AJP</th>
+                                <th>Total</th>
+                                <th>Percentage</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentReportBody">
+                            <tr><td colspan="13" class="loading"><i class="fas fa-spinner"></i> Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Subject Analysis Tab -->
+            <div id="subjectsTab" style="display: none;">
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-bar"></i> Subject-wise Average Marks</h3>
+                        <canvas id="subjectAvgChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-line"></i> Subject Pass Percentage</h3>
+                        <canvas id="subjectPassChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Average Marks</th>
+                                <th>Highest Marks</th>
+                                <th>Lowest Marks</th>
+                                <th>Pass Count</th>
+                                <th>Fail Count</th>
+                                <th>Pass Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectAnalysisBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Rankings Tab -->
+            <div id="rankingsTab" style="display: none;">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Total Marks</th>
+                                <th>Percentage</th>
+                                <th>Grade</th>
+                                <th>Achievement</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingsBody">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <i class="fas fa-chart-line"></i> Academic Reports | Generated on <span id="reportDate"></span>
+        </div>
+    </div>
+
+    <script>
+        let studentsData = [];
+        let marksData = {};
+        let currentTab = 'overview';
+        
+        // Subject configurations
+        const subjects = ['adb', 'daa', 'cn', 'ip', 'maths', 'ajp'];
+        const subjectNames = {
+            adb: 'ADB', daa: 'DAA', cn: 'CN', ip: 'IP', maths: 'Maths', ajp: 'AJP'
+        };
+        
+        const maxMarksPerSubject = 50;
+        const totalMaxMarks = subjects.length * maxMarksPerSubject;
+
+        // Load students
+        async function loadStudents() {
+            try {
+                const res = await fetch("http://localhost:5000/api/student");
+                if (!res.ok) throw new Error("Network error");
+                const data = await res.json();
+                studentsData = data;
+                initializeMarksData();
+                updateAllReports();
+            } catch (err) {
+                console.error("Error loading students:", err);
+            }
+        }
+
+        // Initialize marks data
+        function initializeMarksData() {
+            studentsData.forEach(student => {
+                if (!marksData[student._id]) {
+                    marksData[student._id] = {
+                        adb: student.marks?.adb || 0,
+                        daa: student.marks?.daa || 0,
+                        cn: student.marks?.cn || 0,
+                        ip: student.marks?.ip || 0,
+                        maths: student.marks?.maths || 0,
+                        ajp: student.marks?.ajp || 0
+                    };
+                }
+            });
+        }
+
+        // Calculate student total and percentage
+        function calculateStudentStats(studentId) {
+            const marks = marksData[studentId];
+            let total = 0;
+            subjects.forEach(sub => { total += marks[sub] || 0; });
+            const percentage = (total / totalMaxMarks) * 100;
+            return { total, percentage };
+        }
+
+        // Get grade based on percentage
+        function getGrade(percentage) {
+            if (percentage >= 90) return { grade: 'O', text: 'Outstanding' };
+            if (percentage >= 80) return { grade: 'A+', text: 'Excellent' };
+            if (percentage >= 70) return { grade: 'A', text: 'Very Good' };
+            if (percentage >= 60) return { grade: 'B+', text: 'Good' };
+            if (percentage >= 50) return { grade: 'B', text: 'Average' };
+            if (percentage >= 40) return { grade: 'C', text: 'Pass' };
+            return { grade: 'D', text: 'Fail' };
+        }
+
+        // Get all student reports
+        function getAllStudentReports() {
+            return studentsData.map(student => {
+                const { total, percentage } = calculateStudentStats(student._id);
+                const grade = getGrade(percentage);
+                const marks = marksData[student._id];
+                
+                return {
+                    id: student._id,
+                    rollNo: student.rollNumber || 'N/A',
+                    name: student.name || 'N/A',
+                    adb: marks.adb || 0,
+                    daa: marks.daa || 0,
+                    cn: marks.cn || 0,
+                    ip: marks.ip || 0,
+                    maths: marks.maths || 0,
+                    ajp: marks.ajp || 0,
+                    total: total,
+                    percentage: percentage.toFixed(1),
+                    grade: grade.grade,
+                    gradeText: grade.text,
+                    status: percentage >= 40 ? 'Pass' : 'Fail'
+                };
+            }).sort((a, b) => b.percentage - a.percentage);
+        }
+
+        // Update Overview Tab
+        function updateOverview() {
+            const reports = getAllStudentReports();
+            const totalStudents = reports.length;
+            const avgPercentage = reports.reduce((sum, r) => sum + parseFloat(r.percentage), 0) / totalStudents;
+            const passCount = reports.filter(r => r.status === 'Pass').length;
+            const passRate = (passCount / totalStudents) * 100;
+            const topStudent = reports[0];
+            
+            document.getElementById('totalStudents').innerText = totalStudents;
+            document.getElementById('avgPercentage').innerText = avgPercentage.toFixed(1) + '%';
+            document.getElementById('passRate').innerText = passRate.toFixed(1) + '%';
+            document.getElementById('topPerformer').innerText = topStudent?.name || '-';
+            
+            // Subject-wise average chart
+            const subjectAverages = subjects.map(sub => {
+                const total = studentsData.reduce((sum, s) => sum + (marksData[s._id][sub] || 0), 0);
+                return total / studentsData.length;
+            });
+            
+            new Chart(document.getElementById('subjectChart'), {
+                type: 'bar',
+                data: {
+                    labels: subjects.map(s => subjectNames[s]),
+                    datasets: [{ label: 'Average Marks', data: subjectAverages, backgroundColor: '#3b82f6', borderRadius: 8 }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+            
+            // Grade distribution
+            const grades = { 'O': 0, 'A+': 0, 'A': 0, 'B+': 0, 'B': 0, 'C': 0, 'D': 0 };
+            reports.forEach(r => { grades[r.grade]++; });
+            
+            new Chart(document.getElementById('gradeChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['O (90%+)', 'A+ (80-89%)', 'A (70-79%)', 'B+ (60-69%)', 'B (50-59%)', 'C (40-49%)', 'D (<40%)'],
+                    datasets: [{ data: Object.values(grades), backgroundColor: ['#10b981', '#22c55e', '#84cc16', '#eab308', '#f59e0b', '#ef4444', '#dc2626'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+            
+            // Top 10 students chart
+            const top10 = reports.slice(0, 10);
+            new Chart(document.getElementById('topStudentsChart'), {
+                type: 'line',
+                data: {
+                    labels: top10.map(s => s.name.split(' ')[0]),
+                    datasets: [{ label: 'Percentage', data: top10.map(s => s.percentage), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', fill: true, tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+
+        // Update Student Reports Tab
+        function updateStudentReports() {
+            const reports = getAllStudentReports();
+            const tbody = document.getElementById('studentReportBody');
+            
+            tbody.innerHTML = reports.map((r, index) => `
+                <tr>
+                    <td><span class="rank-badge">${index + 1}</span></td>
+                    <td>${r.rollNo}</td>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.adb}</td>
+                    <td>${r.daa}</td>
+                    <td>${r.cn}</td>
+                    <td>${r.ip}</td>
+                    <td>${r.maths}</td>
+                    <td>${r.ajp}</td>
+                    <td>${r.total}</td>
+                    <td>${r.percentage}%</td>
+                    <td><span class="grade grade-${r.grade}">${r.grade}</span></td>
+                    <td><span class="status-badge ${r.status === 'Pass' ? 'status-pass' : 'status-fail'}">${r.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Update Subject Analysis Tab
+        function updateSubjectAnalysis() {
+            const subjectStats = subjects.map(sub => {
+                const marks = studentsData.map(s => marksData[s._id][sub] || 0);
+                const total = marks.reduce((a,b) => a + b, 0);
+                const avg = total / marks.length;
+                const highest = Math.max(...marks);
+                const lowest = Math.min(...marks);
+                const passCount = marks.filter(m => m >= 25).length;
+                const failCount = marks.length - passCount;
+                const passRate = (passCount / marks.length) * 100;
+                return { subject: sub, avg, highest, lowest, passCount, failCount, passRate };
+            });
+            
+            const tbody = document.getElementById('subjectAnalysisBody');
+            tbody.innerHTML = subjectStats.map(s => `
+                <tr>
+                    <td><strong>${subjectNames[s.subject]}</strong></td>
+                    <td>${s.avg.toFixed(1)}</td>
+                    <td>${s.highest}</td>
+                    <td>${s.lowest}</td>
+                    <td>${s.passCount}</td>
+                    <td>${s.failCount}</td>
+                    <td>${s.passRate.toFixed(1)}%</td>
+                </tr>
+            `).join('');
+            
+            // Subject average chart
+            new Chart(document.getElementById('subjectAvgChart'), {
+                type: 'bar',
+                data: {
+                    labels: subjectStats.map(s => subjectNames[s.subject]),
+                    datasets: [{ label: 'Average Marks', data: subjectStats.map(s => s.avg), backgroundColor: '#10b981', borderRadius: 8 }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+            
+            // Subject pass chart
+            new Chart(document.getElementById('subjectPassChart'), {
+                type: 'line',
+                data: {
+                    labels: subjectStats.map(s => subjectNames[s.subject]),
+                    datasets: [{ label: 'Pass Rate (%)', data: subjectStats.map(s => s.passRate), borderColor: '#f59e0b', tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+
+        // Update Rankings Tab
+        function updateRankings() {
+            const reports = getAllStudentReports();
+            const tbody = document.getElementById('rankingsBody');
+            
+            tbody.innerHTML = reports.map((r, index) => `
+                <tr>
+                    <td><span class="rank-badge">${index + 1}</span></td>
+                    <td>${r.rollNo}</td>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.total}/${totalMaxMarks}</td>
+                    <td>${r.percentage}%</td>
+                    <td><span class="grade grade-${r.grade}">${r.grade}</span></td>
+                    <td>${index === 0 ? '🏆 Class Topper' : index < 3 ? '🎯 Top Performer' : index < 10 ? '⭐ Merit' : ''}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Update all reports
+        function updateAllReports() {
+            updateOverview();
+            updateStudentReports();
+            updateSubjectAnalysis();
+            updateRankings();
+        }
+
+        // Tab switching
+        document.querySelectorAll('.report-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.report-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentTab = tab.dataset.tab;
+                
+                document.getElementById('overviewTab').style.display = currentTab === 'overview' ? 'block' : 'none';
+                document.getElementById('studentsTab').style.display = currentTab === 'students' ? 'block' : 'none';
+                document.getElementById('subjectsTab').style.display = currentTab === 'subjects' ? 'block' : 'none';
+                document.getElementById('rankingsTab').style.display = currentTab === 'rankings' ? 'block' : 'none';
+            });
+        });
+
+        // Filter change handlers
+        document.getElementById('classFilter').addEventListener('change', () => updateAllReports());
+        document.getElementById('subjectFilter').addEventListener('change', () => updateAllReports());
+
+        // Export functions
+        function exportToPDF() {
+            window.print();
+        }
+        
+        function exportToExcel() {
+            const reports = getAllStudentReports();
+            let csv = "Rank,Roll No,Name,ADB,DAA,CN,IP,Maths,AJP,Total,Percentage,Grade,Status\n";
+            reports.forEach((r, i) => {
+                csv += `${i+1},${r.rollNo},${r.name},${r.adb},${r.daa},${r.cn},${r.ip},${r.maths},${r.ajp},${r.total},${r.percentage},${r.grade},${r.status}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'student_report.csv';
+            link.click();
+        }
+
+        // Set report date
+        document.getElementById('reportDate').innerText = new Date().toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        // Load theme
+        async function loadTheme() {
+            try {
+                const res = await fetch("http://localhost:5000/api/settings");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.theme === "dark") document.body.classList.add("dark");
+                }
+            } catch (err) { }
+        }
+        
+        loadTheme();
+        loadStudents();
+        
+        // Make functions global for buttons
+        window.exportToPDF = exportToPDF;
+        window.exportToExcel = exportToExcel;
+    </script>
+</body>
+</html>

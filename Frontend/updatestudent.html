@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Update Student | Student Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    position: relative;
+}
+
+/* Animated background effect */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="3" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="85" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.container {
+    width: 95%;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Main Card */
+.main-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 32px;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 20px;
+}
+
+/* Header Section */
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f3f4f6;
+}
+
+.icon-wrapper {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px -5px rgba(102, 126, 234, 0.4);
+}
+
+.icon-wrapper i {
+    font-size: 32px;
+    color: white;
+}
+
+h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #6b7280;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Search Section */
+.search-section {
+    background: #f9fafb;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 250px;
+    position: relative;
+}
+
+.search-box i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(102, 126, 234, 0.4);
+}
+
+.btn-success {
+    background: #10b981;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+    transform: translateY(-2px);
+}
+
+/* Form Styling */
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.section {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.section:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.section h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.section h3 i {
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+/* Grid Layout for Form Fields */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+/* Submit Button */
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Inter', sans-serif;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+/* Alert Messages */
+.alert {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 12px;
+    font-weight: 500;
+    animation: slideIn 0.3s ease;
+    z-index: 1000;
+    max-width: 350px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.alert-success {
+    background: #10b981;
+    color: white;
+}
+
+.alert-error {
+    background: #ef4444;
+    color: white;
+}
+
+.alert-info {
+    background: #3b82f6;
+    color: white;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Loading State */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    margin-top: 20px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+    padding: 20px;
+}
+
+/* Back Link */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+    text-decoration: none;
+    margin-bottom: 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 10px 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.back-link:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(-5px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .main-card {
+        padding: 25px;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    .icon-wrapper {
+        width: 55px;
+        height: 55px;
+    }
+    
+    .icon-wrapper i {
+        font-size: 26px;
+    }
+    
+    .search-section {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .section {
+        padding: 15px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    input, select, textarea {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Dark mode support (preserved from original) */
+body.dark {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+body.dark .main-card {
+    background: rgba(30, 41, 59, 0.98);
+}
+
+body.dark .header {
+    border-bottom-color: #334155;
+}
+
+body.dark .subtitle {
+    color: #94a3b8;
+}
+
+body.dark .search-section {
+    background: #1e293b;
+}
+
+body.dark .search-box input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+body.dark .section {
+    background: #1e293b;
+}
+
+body.dark .section h3 {
+    color: #e2e8f0;
+    border-bottom-color: #334155;
+}
+
+body.dark input, 
+body.dark select, 
+body.dark textarea {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+body.dark input:focus, 
+body.dark select:focus, 
+body.dark textarea:focus {
+    border-color: #667eea;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+    color: #64748b;
+}
+</style>
+</head>
+<body>
+
+<div style="max-width: 1400px; margin: 0 auto; padding: 0 20px;">
+    <a href="studentdetails.html" class="back-link">
+        <i class="fas fa-arrow-left"></i>
+        Back
+    </a>
+</div>
+
+<div class="container">
+    <div class="main-card">
+        <div class="header">
+            <div class="icon-wrapper">
+                <i class="fas fa-edit"></i>
+            </div>
+            <h2>Update Student</h2>
+            <div class="subtitle">Search and modify existing student records</div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by Name or Roll Number...">
+            </div>
+            <button class="btn btn-primary" onclick="searchStudent()">
+                <i class="fas fa-search"></i>
+                Search Student
+            </button>
+        </div>
+
+        <form id="updateForm">
+            <!-- PERSONAL -->
+            <div class="section">
+                <h3><i class="fas fa-user-circle"></i> Personal Information</h3>
+                <div class="form-grid">
+                    <input id="name" placeholder="Full Name">
+                    <input id="quota" placeholder="Quota">
+                    <input id="mobile" placeholder="Mobile Number">
+                    <input id="email" placeholder="Email Address">
+                    <input id="dob" type="date" placeholder="Date of Birth">
+                    <input id="board" placeholder="Board">
+                    <input id="gender" placeholder="Gender">
+                    <input id="motherTongue" placeholder="Mother Tongue">
+                    <input id="religion" placeholder="Religion">
+                    <input id="nationality" placeholder="Nationality">
+                    <input id="community" placeholder="Community">
+                    <input id="caste" placeholder="Caste">
+                    <input id="aadharNumber" placeholder="Aadhar Number">
+                </div>
+            </div>
+
+            <!-- PARENT -->
+            <div class="section">
+                <h3><i class="fas fa-users"></i> Parent Information</h3>
+                <div class="form-grid">
+                    <input id="parentName" placeholder="Parent/Guardian Name">
+                    <input id="parentOccupation" placeholder="Parent Occupation">
+                </div>
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="section">
+                <h3><i class="fas fa-map-marker-alt"></i> Address Details</h3>
+                <div class="form-grid">
+                    <textarea id="communicationAddress" placeholder="Communication Address"></textarea>
+                    <textarea id="permanentAddress" placeholder="Permanent Address"></textarea>
+                    <input id="pincode" placeholder="Pincode">
+                    <input id="state" placeholder="State">
+                    <input id="district" placeholder="District">
+                    <input id="taluk" placeholder="Taluk">
+                    <input id="civicStatus" placeholder="Civic Status">
+                    <input id="nativeDistrict" placeholder="Native District">
+                </div>
+            </div>
+
+            <!-- SCHOOL -->
+            <div class="section">
+                <h3><i class="fas fa-school"></i> School Information</h3>
+                <div class="form-grid">
+                    <input id="dept" placeholder="Department">
+                    <input id="schoolCategory" placeholder="School Category">
+                    <input id="schoolCivicStatus" placeholder="School Civic Status">
+                    <input id="studied6to12GovSchool" placeholder="Studied 6-12 Govt School">
+                    <input id="viToVIIIPrivateRTE" placeholder="RTE School">
+                    <input id="consortiumNumber" placeholder="Consortium Number">
+                    <input id="qualifyingExam" placeholder="Qualifying Exam">
+                </div>
+            </div>
+
+            <!-- STANDARD -->
+            <div class="section">
+                <h3><i class="fas fa-chart-line"></i> School Names (by Standard)</h3>
+                <div class="form-grid">
+                    <input id="std6School" placeholder="6th Standard School">
+                    <input id="std7School" placeholder="7th Standard School">
+                    <input id="std8School" placeholder="8th Standard School">
+                    <input id="std9School" placeholder="9th Standard School">
+                    <input id="std10School" placeholder="10th Standard School">
+                    <input id="std11School" placeholder="11th Standard School">
+                    <input id="std12School" placeholder="12th Standard School">
+                </div>
+            </div>
+
+            <!-- EXAM -->
+            <div class="section">
+                <h3><i class="fas fa-file-alt"></i> Examination Details</h3>
+                <div class="form-grid">
+                    <input id="yearOfPassing" placeholder="Year of Passing">
+                    <input id="schoolDistrict" placeholder="School District">
+                    <input id="schoolBlock" placeholder="School Block">
+                    <input id="boardName" placeholder="Board Name">
+                    <input id="permanentRegisterNo" placeholder="Permanent Register Number">
+                    <input id="rollNumber" placeholder="Roll Number">
+                    <input id="qualifiedYear" placeholder="Qualified Year">
+                    <input id="hscGroup" placeholder="HSC Group">
+                    <input id="groupCode" placeholder="Group Code">
+                    <input id="medium" placeholder="Medium of Instruction">
+                </div>
+            </div>
+
+            <!-- MARKS -->
+            <div class="section">
+                <h3><i class="fas fa-chart-simple"></i> Academic Marks & Certificates</h3>
+                <div class="form-grid">
+                    <input id="sslcMax" placeholder="SSLC Max Marks">
+                    <input id="sslcObtained" placeholder="SSLC Marks Obtained">
+                    <input id="hscMax" placeholder="HSC Max Marks">
+                    <input id="hscObtained" placeholder="HSC Marks Obtained">
+                    <input id="emisNo" placeholder="EMIS Number">
+                    <input id="communityCertificateNo" placeholder="Community Certificate Number">
+                    <input id="twelfthRegisterRoll" placeholder="12th Register/Roll Number">
+                    <input id="physicsMarks" placeholder="Physics Marks">
+                    <input id="chemistryMarks" placeholder="Chemistry Marks">
+                    <input id="mathsMarks" placeholder="Mathematics Marks">
+                    <input id="bioOrCSMarks" placeholder="Biology/CS Marks">
+                    <input id="income" placeholder="Annual Income">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save"></i>
+                Update Student Record
+            </button>
+        </form>
+    </div>
+    <div class="footer">
+        <i class="fas fa-edit"></i> Student Management System | Update Records Securely
+    </div>
+</div>
+
+<!-- Your existing JavaScript - COMPLETELY UNCHANGED -->
+<script>
+let studentId = null;
+
+// 🔍 SEARCH
+async function searchStudent() {
+    const query = document.getElementById("searchInput").value;
+    
+    if (!query.trim()) {
+        showAlert("Please enter a name or roll number to search", "info");
+        return;
+    }
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/student/search?query=${query}`);
+        const student = await res.json();
+
+        if (!student._id) {
+            showAlert("Student not found. Please check the name or roll number.", "error");
+            return;
+        }
+
+        studentId = student._id;
+
+        for (let key in student) {
+            if (document.getElementById(key)) {
+                document.getElementById(key).value = student[key];
+            }
+        }
+        
+        showAlert("Student found! You can now update the details.", "success");
+    } catch (err) {
+        showAlert("Error searching for student", "error");
+        console.error(err);
+    }
+}
+
+// ✏️ UPDATE
+document.getElementById("updateForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    if (!studentId) {
+        showAlert("Please search for a student first before updating", "info");
+        return;
+    }
+
+    const data = {};
+
+    document.querySelectorAll("input, textarea").forEach(el => {
+        if (el.id) data[el.id] = el.value;
+    });
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/student/${studentId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+        
+        if (res.ok) {
+            showAlert("✅ Student updated successfully!", "success");
+        } else {
+            showAlert("❌ Failed to update student", "error");
+        }
+    } catch (err) {
+        showAlert("Error updating student", "error");
+        console.error(err);
+    }
+});
+
+// Helper function to show alerts
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${message}`;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+
+// Apply theme
+fetch("http://localhost:5000/api/settings")
+.then(res => res.json())
+.then(data => {
+    if (data.theme === "dark") {
+        document.body.classList.add("dark");
+    }
+})
+.catch(err => console.log("Settings not found"));
+</script>
+
+</body>
+</html>
